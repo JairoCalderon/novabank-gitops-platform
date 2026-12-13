@@ -1,0 +1,29 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: argocd-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: novabank.argocd.rules
+      interval: 15s
+      rules:
+        - alert: ArgoCDApplicationUnhealthy
+          expr: argocd_app_info{health_status!="Healthy"} == 1
+          for: 30s
+          labels:
+            severity: critical
+          annotations:
+            summary: "Argo CD application is unhealthy"
+            description: "Application {{ $labels.name }} has health status {{ $labels.health_status }}."
+
+        - alert: ArgoCDApplicationOutOfSync
+          expr: argocd_app_info{sync_status!="Synced"} == 1
+          for: 30s
+          labels:
+            severity: warning
+          annotations:
+            summary: "Argo CD application is out of sync"
+            description: "Application {{ $labels.name }} has sync status {{ $labels.sync_status }}."
