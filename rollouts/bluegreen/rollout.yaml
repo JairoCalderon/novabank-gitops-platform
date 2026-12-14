@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: banking-bluegreen
+  namespace: novabank
+spec:
+  replicas: 2
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: banking-bluegreen
+  template:
+    metadata:
+      labels:
+        app: banking-bluegreen
+    spec:
+      containers:
+        - name: banking-bluegreen
+          image: argoproj/rollouts-demo:green
+          ports:
+            - containerPort: 8080
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+  strategy:
+    blueGreen:
+      activeService: banking-bluegreen-active
+      previewService: banking-bluegreen-preview
+      autoPromotionEnabled: false
+      scaleDownDelaySeconds: 30

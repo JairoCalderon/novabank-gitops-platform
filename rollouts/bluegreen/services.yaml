@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: banking-bluegreen-active
+  namespace: novabank
+spec:
+  type: ClusterIP
+  selector:
+    app: banking-bluegreen
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: banking-bluegreen-preview
+  namespace: novabank
+spec:
+  type: ClusterIP
+  selector:
+    app: banking-bluegreen
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
