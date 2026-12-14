@@ -19,7 +19,8 @@ spec:
           ports:
             - containerPort: 80
           securityContext:
-            privileged: true
+            privileged: false
+            allowPrivilegeEscalation: false
           resources:
             requests:
               cpu: 50m
