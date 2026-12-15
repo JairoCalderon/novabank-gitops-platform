@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: canary-readiness
+  namespace: novabank
+spec:
+  metrics:
+    - name: replica-availability
+      interval: 15s
+      count: 3
+      successCondition: len(result) == 1 && result[0] >= 4
+      failureCondition: len(result) != 1 || result[0] < 4
+      failureLimit: 0
+      provider:
+        prometheus:
+          address: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+          query: |
+            sum(
+              rollout_info_replicas_available{
+                name="banking-canary",
+                exported_namespace="novabank"
+              }
+            )
